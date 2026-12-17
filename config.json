@@ -1,0 +1,20 @@
+{
+  "disk_path": ".",
+  "folders": ["."],
+  "min_free_percent": 20,
+  "warn_free_percent": 30,
+  "max_folder_mb": 500,
+  "warn_folder_percent": 80,
+  "max_file_mb": 200,
+  "warn_file_mb": 100,
+  "history_limit": 50,
+  "sites": [
+    "https://example.com",
+    "https://www.google.com",
+    "https://www.wikipedia.org",
+    "https://www.python.org",
+    "https://www.github.com",
+    "https://www.microsoft.com",
+    "https://this-website-does-not-exist-123456.com"
+]
+}
