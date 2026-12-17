@@ -1,89 +1,144 @@
-# PySentinel – Week 1: System Health Snapshot
+# PySentinel – Automated System & Website Monitoring
 
-A beginner Python script that prints a quick health report of your computer: disk space, folder size and the largest files. It saves a one-line summary to `health_log.txt` on every run. Standard library only, nothing to install.
+PySentinel is a Python-based monitoring tool developed during my remote Python internship at SkillMe. It started as a simple system health snapshot and gradually evolved into a configurable monitoring application with website uptime tracking, response-time measurement and reporting.
 
-## Features
-- `disk_usage(path)` – total / used / free space in GB (`shutil`)
-- `folder_size(path)` – recursive size using `os.walk`, skips unreadable files
-- `largest_files(path, n)` – top `n` files as `(size, filepath)`, largest first
-- `human_size(num_bytes)` – `5242880` → `5.0 MB`
-- Timestamped report + append-only `health_log.txt`
-- Friendly message if the folder does not exist
-- Stretch goal: file count by extension
+## Week 1 – System Health Snapshot
 
-## How to run
+A beginner-friendly Python script that prints a quick health report of a computer, including disk space, folder size and largest files.
+
+### Features
+- `disk_usage(path)` – total, used and free disk space.
+- `folder_size(path)` – calculates folder size recursively using `os.walk`.
+- `largest_files(path, n)` – finds the largest files.
+- `human_size(num_bytes)` – converts bytes into readable units.
+- Timestamped system health report.
+- Append-only `health_log.txt`.
+- Friendly message for invalid folders.
+- File count by extension.
+
+### How to run
 ```bash
 python monitor.py
-```
-Type a folder path, or press Enter to scan the current folder.
-
-## Sample output
-```
-Folder to scan (press Enter for current folder):
-====================================================
- PySentinel - System Health Report
- 2026-12-03 09:58:33
-====================================================
-
-Disk (/home/user/Downloads)
-  Total: 476.9 GB
-  Used : 301.2 GB
-  Free : 175.7 GB (36.8%)
-
-Folder size: 2.4 GB
-
-Top 5 largest files:
-  1.     1.1 GB  /home/user/Downloads/ubuntu.iso
-  ...
-Summary appended to health_log.txt
-```
-
-## Sample `health_log.txt`
-```
-2026-12-03 09:58:33 | free disk: 36.8% | folder: /home/user/Downloads | size: 2.4 GB
 ```
 
 ---
 
-# Week 2 – Configurable Checks with Classes
+## Week 2 – Configurable Checks with Classes
 
-PySentinel is now a small monitoring tool. Each check is a class that returns `{"name", "status", "detail"}` with status `OK`, `WARN` or `FAIL`.
+PySentinel evolved into a configurable monitoring tool using Python classes.
 
-## Files
+### Features
+- Object-oriented monitoring checks.
+- `DiskSpaceCheck` – monitors available disk space.
+- `FolderSizeCheck` – checks folder size against configured limits.
+- `LargeFileCheck` – identifies files exceeding configured limits.
+- Configurable thresholds using `config.json`.
+- Results displayed with `OK`, `WARN` and `FAIL` statuses.
+- Run history stored in `history.json`.
+- Failure summary for previous runs.
+
+### How to run
+```bash
+python main.py
+```
+
+View failure summary:
+```bash
+python main.py --summary
+```
+
+---
+
+## Week 3 – Website Uptime Monitoring with Requests
+
+In Week 3, website monitoring was integrated into PySentinel using the Python `requests` library.
+
+### Features
+- Monitors multiple websites from `config.json`.
+- Uses HTTP GET requests with timeout handling.
+- Measures website response time in milliseconds.
+- Displays `OK`, `WARN` and `FAIL` statuses.
+- Handles request timeouts, connection errors and other request exceptions.
+- Logs website monitoring results into `uptime.csv`.
+- Records timestamps, URLs, HTTP status codes, response times and statuses.
+- Generates website-wise uptime percentage reports.
+- Calculates average response time for each website.
+- Continues monitoring even when websites are unreachable.
+
+### How to install dependencies
+```bash
+pip install -r requirements.txt
+```
+
+### How to run
+Run all system and website checks:
+```bash
+python main.py
+```
+
+View failure summary:
+```bash
+python main.py --summary
+```
+
+Generate website uptime report:
+```bash
+python main.py --uptime-report
+```
+
+### Website Configuration
+
+Websites are configured in `config.json` using a list of URLs.
+
+The project includes multiple working websites and an intentionally invalid URL to test connection-error handling.
+
+### CSV Monitoring Log
+
+Website results are saved in `uptime.csv` with the following columns:
+
+| Column | Description |
+|---|---|
+| time | Date and time of the check |
+| url | Website URL |
+| status_code | HTTP response status code |
+| response_ms | Response time in milliseconds |
+| status | OK, WARN or FAIL |
+
+### Testing
+- Successfully tested multiple websites.
+- Verified HTTP success and failure responses.
+- Tested an intentionally unreachable website.
+- Verified CSV logging and uptime calculations.
+- Tested the application with Wi-Fi disconnected.
+- Confirmed that connection errors are handled without crashing the program.
+
+---
+
+## Project Files
+
 | File | Purpose |
 |---|---|
-| `checks.py` | `Check` base class + `DiskSpaceCheck`, `FolderSizeCheck`, `LargeFileCheck` |
-| `config.json` | thresholds and folders to watch |
-| `config.py` | loads the config (falls back to defaults) |
-| `main.py` | builds checks from config, prints coloured results, saves history |
-| `monitor.py` | Week 1 helper functions (still reused) |
-| `history.json` | results of the last 50 runs (created on first run) |
+| `monitor.py` | Week 1 system monitoring functions |
+| `checks.py` | System and website monitoring classes |
+| `config.py` | Loads project configuration |
+| `config.json` | Monitoring settings, thresholds and website URLs |
+| `main.py` | Main application and reporting options |
+| `requirements.txt` | Python dependencies |
+| `history.json` | Previous monitoring results |
+| `uptime.csv` | Website uptime and response-time records |
+| `health_log.txt` | Week 1 system health logs |
 
-## Run
-```bash
-python main.py            # run all checks
-python main.py --summary  # failure count per check from history.json
-python main.py --config other.json
-```
+## Technologies Used
+- Python
+- Object-Oriented Programming
+- Requests Library
+- CSV
+- JSON
+- OS and Shutil Modules
+- Exception Handling
 
-## Config options
-| Key | Meaning |
-|---|---|
-| `disk_path` | disk to check |
-| `folders` | list of folders to scan |
-| `min_free_percent` / `warn_free_percent` | FAIL / WARN below this free-disk % |
-| `max_folder_mb` / `warn_folder_percent` | FAIL above limit, WARN above this % of it |
-| `max_file_mb` / `warn_file_mb` | FAIL / WARN if the largest file exceeds this |
-| `history_limit` | runs kept in `history.json` (default 50) |
+## Learning Outcomes
 
-Try an impossible value like `"min_free_percent": 101` and the disk check will show FAIL, without touching any Python code.
+Through these weekly tasks, I practised Python fundamentals, object-oriented programming, configuration management, exception handling, HTTP requests, file handling, CSV logging and monitoring report generation.
 
-## Adding a new check
-Write a new subclass of `Check` in `checks.py` and add one line in `build_checks()`. The main loop never changes.
-
-## Sample output
-```
-[OK  ] DiskSpace: .: 36.8% free (175.7 GB of 476.9 GB)
-[OK  ] FolderSize: .: 26.7 KB (limit 500 MB)
-[WARN] LargestFile: .: 120.0 MB - video.mp4 (warn at 100 MB)
-```
+**Project:** PySentinel – Automated System & Website Monitoring
